@@ -1,0 +1,121 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bellek Sistemi</title>
+    <style>
+        :root { --ana-bg: #b13c31; --orta-bg: #298132; --alt-bg: #298132; --yazi-tipi: 'Segoe UI', sans-serif; }
+        
+        body { 
+            margin: 0; font-family: var(--yazi-tipi); 
+            background: linear-gradient(180deg, var(--ana-bg) 0%, var(--orta-bg) 50%, var(--alt-bg) 100%); 
+            min-height: 100vh; display: flex; flex-direction: column; align-items: center; transition: 0.3s;
+        }
+
+        /* SOL ÜST MENÜ */
+        .menu-btn { position: fixed; top: 15px; left: 15px; background: #111; color: white; border: none; width: 42px; height: 42px; border-radius: 4px; cursor: pointer; z-index: 1000; }
+        .sidebar { position: fixed; left: -260px; width: 250px; height: 100%; background: #111; color: white; transition: 0.3s; z-index: 2000; }
+        .sidebar.active { left: 0; }
+        .sidebar div { padding: 15px 25px; cursor: pointer; border-bottom: 1px solid #222; }
+
+        /* ANA KART */
+        .card { background: white; border-radius: 20px; width: 90%; max-width: 850px; padding: 35px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); margin-top: 80px; box-sizing: border-box; }
+        .card img { width: 100%; border-radius: 12px; margin-top: 15px; border: 1px solid #eee; }
+
+        /* SAĞ ALT BOT BUTONU */
+        #ai-btn { position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px; background: #111; color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; z-index: 3000; font-size: 24px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+
+        /* AI PENCERESİ */
+        #ai-box { display: none; position: fixed; bottom: 90px; right: 20px; width: 360px; max-height: 80vh; background: white; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); flex-direction: column; z-index: 3000; overflow: hidden; }
+        #ai-chat { height: 200px; overflow-y: auto; padding: 15px; background: #fafafa; border-bottom: 1px solid #eee; font-size: 14px; }
+        
+        /* GİZLİ KUMANDA MERKEZİ */
+        #master-panel { display: none; padding: 15px; background: #fff; overflow-y: auto; max-height: 350px; border-top: 2px solid #1abc9c; }
+        .p-section { margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .p-section h4 { margin: 0 0 10px; font-size: 13px; color: #666; text-transform: uppercase; }
+        
+        input, select, textarea { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid #ddd; border-radius: 6px; font-family: inherit; font-size: 13px; box-sizing: border-box; }
+        .save-btn { background: #1abc9c; color: white; border: none; width: 100%; padding: 10px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 5px; }
+
+        /* IZGARA DÜZENİ */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <button class="menu-btn" onclick="toggleM()">☰</button>
+
+    <div class="sidebar" id="side">
+        <div onclick="go('ana')">🏠 Ana Ekran</div>
+        <div onclick="go('arsiv')">📚 Arşiv</div>
+        <div onclick="go('test')">📝 Deneyler</div>
+    </div>
+
+    <div class="card" id="main-view">
+        <h1>Bellek Üssü</h1>
+        <p>Sistem hazır. Veriler buluttan (local) yükleniyor...</p>
+    </div>
+
+    <div id="ai-btn" onclick="toggleAI()">✨</div>
+
+    <div id="ai-box">
+        <div style="padding:15px; font-weight:bold; border-bottom:1px solid #eee;">AI Bellek Asistanı</div>
+        <div id="ai-chat">Merhaba Musa! Sistemi yönetmek için gizli kodunu buraya yazabilirsin.</div>
+        
+        <div id="master-panel">
+            <div class="p-section">
+                <h4>🎨 Görünüm Ayarları</h4>
+                Üst Renk: <input type="color" id="c1" value="#b13c31" onchange="updateTheme()">
+                Alt Renk: <input type="color" id="c2" value="#298132" onchange="updateTheme()">
+                Yazı Karakteri: 
+                <select id="font-in" onchange="updateTheme()">
+                    <option value="'Segoe UI'">Standart</option>
+                    <option value="'Courier New'">Kod / Teknik</option>
+                    <option value="'Georgia'">Kitap / Arşiv</option>
+                    <option value="'Ubuntu'">Modern</option>
+                </select>
+            </div>
+            
+            <div class="p-section">
+                <h4>✍️ Veri / Görsel Ekleme</h4>
+                Nereye: <select id="target"><option value="b">📚 Arşiv (Kitap/Bilgi)</option><option value="t">📝 Deney (Soru/Görsel)</option></select>
+                Başlık: <input id="in-title" placeholder="Görsel veya Konu Başlığı">
+                Resim URL: <input id="in-img" placeholder="https://resim-linki.com/gorsel.jpg">
+                Açıklama: <textarea id="in-desc" placeholder="Bilgi veya Soru detayları..."></textarea>
+                <button class="save-btn" onclick="saveData()">BELLEĞE KAYDET</button>
+            </div>
+        </div>
+
+        <div style="display:flex; border-top:1px solid #eee; padding:10px;">
+            <input type="text" id="ai-in" placeholder="Mesajınızı yazın..." style="flex:1; border:none;" onkeypress="if(event.key==='Enter')chat()">
+        </div>
+    </div>
+
+    <script>
+        let storage = JSON.parse(localStorage.getItem('musa_v22_db')) || { books: [], tests: [], theme: {c1: '#b13c31', c2: '#298132', f: "'Segoe UI'"} };
+
+        function chat() {
+            const val = document.getElementById('ai-in').value.trim().toLowerCase();
+            const log = document.getElementById('ai-chat');
+            log.innerHTML += `<div style="text-align:right; margin-bottom:8px;"><b>Sen:</b> ${val}</div>`;
+
+            if(val === "patron123") {
+                document.getElementById('master-panel').style.display = "block";
+                log.innerHTML += `<div><b>Bot:</b> Hoş geldin Musa. Kumanda merkezi açıldı.</div>`;
+            } else {
+                log.innerHTML += `<div><b>Bot:</b> Anlaşılamadı. Yardım ister misin?</div>`;
+            }
+            document.getElementById('ai-in').value = "";
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function updateTheme() {
+            const c1 = document.getElementById('c1').value;
+            const c2 = document.getElementById('c2').value;
+            const f = document.getElementById('font-in').value;
+            document.documentElement.style.setProperty('--ana-bg', c1);
+            document.documentElement.style.setProperty('--orta-bg', c2);
+            document.documentElement.style.setProperty('--alt-bg', c2);
+            document.documentElement.style.setProperty('--yazi-tipi', f);
+            storage.theme = {c1, c
